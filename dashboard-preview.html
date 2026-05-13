@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MediVault AI — Dashboard Preview</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/umd/lucide.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --blue-950: #0a1628;
+    --blue-900: #0d1f3c;
+    --blue-800: #102a52;
+    --blue-700: #154275;
+    --blue-500: #2563eb;
+    --blue-400: #3b82f6;
+    --blue-300: #93c5fd;
+    --blue-100: #dbeafe;
+    --blue-50:  #eff6ff;
+    --teal:     #0ea5e9;
+    --teal-dim: #075985;
+    --white:    #ffffff;
+    --gray-50:  #f8fafc;
+    --gray-100: #f1f5f9;
+    --gray-200: #e2e8f0;
+    --gray-400: #94a3b8;
+    --gray-600: #475569;
+    --gray-800: #1e293b;
+    --green:    #10b981;
+    --orange:   #f97316;
+    --red:      #ef4444;
+    --red-dim:  #7f1d1d;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: 'DM Sans', sans-serif; background: var(--gray-50); color: var(--gray-800); }
+
+  /* ── Layout ─────────────────────────────── */
+  .app { display: flex; flex-direction: column; height: 100vh; }
+
+  /* ── Top Nav ─────────────────────────────── */
+  .nav {
+    background: var(--blue-950);
+    padding: 0 32px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    flex-shrink: 0;
+  }
+  .nav-brand { display: flex; align-items: center; gap: 10px; }
+  .nav-logo {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--blue-500), var(--teal));
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-logo svg { width: 18px; height: 18px; stroke: white; }
+  .nav-title { font-family: 'DM Serif Display', serif; font-size: 1.15rem; color: white; letter-spacing: 0.01em; }
+  .nav-title span { color: var(--blue-300); }
+  .nav-badge {
+    font-size: 0.65rem; font-weight: 600; letter-spacing: 0.08em;
+    background: rgba(37,99,235,0.35); color: var(--blue-300);
+    border: 1px solid rgba(59,130,246,0.3);
+    padding: 2px 8px; border-radius: 99px; text-transform: uppercase;
+  }
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+  .nav-user { display: flex; align-items: center; gap: 8px; color: var(--gray-400); font-size: 0.85rem; }
+  .nav-avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--blue-700); display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 600; color: white;
+  }
+
+  /* ── Body Layout ─────────────────────────── */
+  .body { display: flex; flex: 1; overflow: hidden; }
+
+  /* ── Sidebar ─────────────────────────────── */
+  .sidebar {
+    width: 320px; flex-shrink: 0;
+    background: white;
+    border-right: 1px solid var(--gray-200);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .sidebar-header {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--gray-100);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sidebar-title { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray-600); }
+  .record-count {
+    font-size: 0.72rem; background: var(--blue-100); color: var(--blue-500);
+    padding: 2px 8px; border-radius: 99px; font-weight: 600;
+  }
+  .sidebar-scroll { flex: 1; overflow-y: auto; padding: 8px; }
+  .sidebar-scroll::-webkit-scrollbar { width: 4px; }
+  .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+  .sidebar-scroll::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 2px; }
+
+  /* ── Timeline Cards ─────────────────────── */
+  .record-card {
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: all 0.15s ease;
+    position: relative;
+  }
+  .record-card:hover { background: var(--gray-50); border-color: var(--gray-200); }
+  .record-card.active { background: var(--blue-50); border-color: var(--blue-300); }
+  .record-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .record-type { font-size: 0.82rem; font-weight: 600; color: var(--gray-800); line-height: 1.3; }
+  .record-date { font-size: 0.72rem; color: var(--gray-400); white-space: nowrap; margin-top: 1px; }
+  .record-patient { font-size: 0.75rem; color: var(--gray-600); margin-bottom: 8px; }
+  .record-stats { display: flex; gap: 8px; align-items: center; }
+  .stat-pill {
+    font-size: 0.68rem; font-weight: 600; padding: 2px 7px; border-radius: 99px;
+  }
+  .stat-total { background: var(--gray-100); color: var(--gray-600); }
+  .stat-abnormal { background: #fff7ed; color: var(--orange); }
+  .stat-critical { background: #fef2f2; color: var(--red); }
+  .empty-state { padding: 40px 20px; text-align: center; color: var(--gray-400); }
+  .empty-icon { width: 40px; height: 40px; margin: 0 auto 12px; opacity: 0.4; }
+
+  /* ── Main Panel ──────────────────────────── */
+  .main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+  .main::-webkit-scrollbar { width: 6px; }
+  .main::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 3px; }
+
+  /* ── Upload Zone ─────────────────────────── */
+  .upload-section { padding: 24px 28px 0; }
+  .upload-card {
+    background: white;
+    border: 2px dashed var(--gray-200);
+    border-radius: 16px;
+    padding: 36px 28px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+  .upload-card:hover, .upload-card.drag-over {
+    border-color: var(--blue-400);
+    background: var(--blue-50);
+  }
+  .upload-card.uploading {
+    border-color: var(--teal);
+    background: #f0f9ff;
+    cursor: default;
+  }
+  .upload-icon-wrap {
+    width: 56px; height: 56px; margin: 0 auto 16px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--blue-500), var(--teal));
+    display: flex; align-items: center; justify-content: center;
+  }
+  .upload-icon-wrap svg { width: 26px; height: 26px; stroke: white; }
+  .upload-heading { font-size: 1rem; font-weight: 600; color: var(--gray-800); margin-bottom: 6px; }
+  .upload-sub { font-size: 0.82rem; color: var(--gray-400); margin-bottom: 20px; }
+  .upload-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--blue-500); color: white;
+    padding: 9px 20px; border-radius: 8px;
+    font-size: 0.85rem; font-weight: 600; border: none; cursor: pointer;
+    transition: background 0.15s;
+  }
+  .upload-btn:hover { background: var(--blue-700); }
+  .upload-btn svg { width: 15px; height: 15px; }
+  .upload-types { font-size: 0.72rem; color: var(--gray-400); margin-top: 14px; }
+  .file-input { display: none; }
+
+  /* Progress bar */
+  .progress-wrap { margin-top: 16px; }
+  .progress-label { font-size: 0.78rem; color: var(--teal); font-weight: 500; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .progress-track { height: 4px; background: var(--gray-200); border-radius: 2px; overflow: hidden; }
+  .progress-bar {
+    height: 100%; background: linear-gradient(90deg, var(--blue-500), var(--teal));
+    border-radius: 2px; width: 0%;
+    animation: progress-pulse 2s ease-in-out infinite;
+  }
+  @keyframes progress-pulse {
+    0%   { width: 15%; }
+    50%  { width: 75%; }
+    100% { width: 90%; }
+  }
+
+  /* Error / success banners */
+  .banner {
+    margin: 12px 28px 0;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.83rem;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .banner svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; }
+  .banner-error { background: #fef2f2; color: var(--red); border: 1px solid #fecaca; }
+  .banner-success { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+  .banner-close { margin-left: auto; cursor: pointer; opacity: 0.6; }
+  .banner-close:hover { opacity: 1; }
+
+  /* ── Detail Panel ────────────────────────── */
+  .detail-section { padding: 24px 28px; }
+  .detail-header { margin-bottom: 20px; }
+  .detail-header-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+  .detail-report-type { font-family: 'DM Serif Display', serif; font-size: 1.5rem; color: var(--gray-800); }
+  .detail-actions { display: flex; gap: 8px; }
+  .btn-ghost {
+    display: flex; align-items: center; gap: 5px;
+    padding: 7px 14px; border-radius: 8px;
+    font-size: 0.8rem; font-weight: 500;
+    border: 1px solid var(--gray-200); background: white; cursor: pointer;
+    color: var(--gray-600); transition: all 0.15s;
+  }
+  .btn-ghost:hover { background: var(--gray-50); border-color: var(--gray-300); }
+  .btn-ghost svg { width: 14px; height: 14px; }
+  .btn-danger { color: var(--red); border-color: #fecaca; }
+  .btn-danger:hover { background: #fef2f2; }
+
+  .detail-meta { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .meta-item { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--gray-600); }
+  .meta-item svg { width: 14px; height: 14px; color: var(--gray-400); }
+
+  /* Stats row */
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stat-card {
+    background: white; border-radius: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--gray-200);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .stat-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .stat-icon svg { width: 18px; height: 18px; }
+  .stat-icon-blue { background: var(--blue-50); }
+  .stat-icon-blue svg { stroke: var(--blue-500); }
+  .stat-icon-orange { background: #fff7ed; }
+  .stat-icon-orange svg { stroke: var(--orange); }
+  .stat-icon-red { background: #fef2f2; }
+  .stat-icon-red svg { stroke: var(--red); }
+  .stat-num { font-size: 1.3rem; font-weight: 700; color: var(--gray-800); }
+  .stat-lbl { font-size: 0.73rem; color: var(--gray-400); margin-top: 1px; }
+
+  /* ── Smart Table ─────────────────────────── */
+  .table-wrap { background: white; border-radius: 14px; border: 1px solid var(--gray-200); overflow: hidden; }
+  .table-header { padding: 14px 18px; border-bottom: 1px solid var(--gray-100); display: flex; align-items: center; justify-content: space-between; }
+  .table-title { font-size: 0.82rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-600); }
+  .table-legend { display: flex; gap: 14px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 0.72rem; color: var(--gray-400); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .legend-dot-green  { background: var(--green); }
+  .legend-dot-orange { background: var(--orange); }
+  .legend-dot-red    { background: var(--red); }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    padding: 11px 18px; text-align: left;
+    font-size: 0.72rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--gray-400);
+    background: var(--gray-50); border-bottom: 1px solid var(--gray-200);
+  }
+  tbody tr { border-bottom: 1px solid var(--gray-100); transition: background 0.1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--gray-50); }
+  tbody td { padding: 12px 18px; font-size: 0.83rem; color: var(--gray-700); }
+  .marker-name { font-weight: 500; color: var(--gray-800); }
+  .marker-note { font-size: 0.73rem; color: var(--gray-400); margin-top: 2px; }
+  .value-cell { font-weight: 600; font-size: 0.88rem; }
+  .ref-range { font-size: 0.75rem; color: var(--gray-400); }
+
+  /* Status badges */
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 99px;
+    font-size: 0.72rem; font-weight: 600; white-space: nowrap;
+  }
+  .status-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+  .status-Normal   { background: #f0fdf4; color: #15803d; }
+  .status-Normal::before   { background: var(--green); }
+  .status-Abnormal { background: #fff7ed; color: #c2410c; }
+  .status-Abnormal::before { background: var(--orange); }
+  .status-Critical { background: #fef2f2; color: #b91c1c; }
+  .status-Critical::before { background: var(--red); }
+
+  /* Value colour by status */
+  .val-Normal   { color: var(--gray-800); }
+  .val-Abnormal { color: var(--orange); }
+  .val-Critical { color: var(--red); }
+
+  /* ── Placeholder ─────────────────────────── */
+  .placeholder-panel {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 40px;
+    color: var(--gray-400);
+  }
+  .placeholder-icon {
+    width: 72px; height: 72px; margin: 0 auto 20px;
+    border-radius: 18px;
+    background: var(--gray-100);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .placeholder-icon svg { width: 34px; height: 34px; }
+  .placeholder-title { font-family: 'DM Serif Display', serif; font-size: 1.3rem; color: var(--gray-600); margin-bottom: 8px; }
+  .placeholder-sub { font-size: 0.85rem; max-width: 280px; line-height: 1.5; }
+
+  /* Animations */
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .animate-in { animation: fadeSlideIn 0.25s ease forwards; }
+
+  /* Scrollbar (main) */
+  .main::-webkit-scrollbar { width: 5px; }
+  .main::-webkit-scrollbar-thumb { background: var(--gray-200); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ── Top Nav ───────────────────────────────────────────── -->
+  <nav class="nav">
+    <div class="nav-brand">
+      <div class="nav-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+        </svg>
+      </div>
+      <span class="nav-title">Medi<span>Vault</span> AI</span>
+      <span class="nav-badge">Enterprise Lite</span>
+    </div>
+    <div class="nav-right">
+      <div class="nav-user">
+        <div class="nav-avatar">DR</div>
+        <span>Dr. Rajan</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── Body ──────────────────────────────────────────────── -->
+  <div class="body">
+
+    <!-- ── Sidebar: History Timeline ───────────────────────── -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-title">Report History</span>
+        <span class="record-count" id="record-count">0 records</span>
+      </div>
+      <div class="sidebar-scroll" id="timeline-list">
+        <div class="empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+              <rect x="9" y="3" width="6" height="4" rx="1"/>
+            </svg>
+          </div>
+          <p style="font-size:0.82rem;">Upload a report to begin</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── Main Panel ─────────────────────────────────────── -->
+    <main class="main" id="main-panel">
+
+      <!-- Upload Section (always visible) -->
+      <div class="upload-section">
+        <div class="upload-card" id="drop-zone">
+          <input type="file" class="file-input" id="file-input" accept=".pdf,.jpg,.jpeg,.png,.webp"/>
+          <div class="upload-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <div class="upload-heading">Drop your medical report here</div>
+          <div class="upload-sub">PDF, JPEG, PNG or WebP — Claude AI will extract all biomarkers</div>
+          <button class="upload-btn" id="select-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+            Select File
+          </button>
+          <div class="upload-types">Supports lab reports, blood panels, radiology reports · Max 20 MB</div>
+          <div class="progress-wrap" id="progress-wrap" style="display:none;">
+            <div class="progress-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;">
+                <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+              </svg>
+              Sending to Claude AI for analysis…
+            </div>
+            <div class="progress-track"><div class="progress-bar"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Banners -->
+      <div id="banners"></div>
+
+      <!-- Detail View (hidden by default) -->
+      <div id="detail-view" style="display:none;" class="animate-in"></div>
+
+      <!-- Placeholder when nothing selected -->
+      <div class="placeholder-panel" id="placeholder">
+        <div class="placeholder-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--gray-400)" stroke-width="1.5">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/>
+            <path d="M9 12h6M9 16h4"/>
+          </svg>
+        </div>
+        <div class="placeholder-title">No Report Selected</div>
+        <div class="placeholder-sub">Upload a new report above or select one from the history panel to view its biomarkers.</div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script>
+// ──────────────────────────────────────────────────────────────
+//  MediVault AI — Frontend Controller
+//  In production this is Angular; here we simulate the full UX
+//  so you can verify the design before wiring the real API.
+// ──────────────────────────────────────────────────────────────
+
+const API_BASE = 'http://localhost:8080/api/reports';
+
+// ── State ──────────────────────────────────────────────────────
+let records = [];
+let activeId = null;
+
+// ── DOM Refs ───────────────────────────────────────────────────
+const dropZone   = document.getElementById('drop-zone');
+const fileInput  = document.getElementById('file-input');
+const selectBtn  = document.getElementById('select-btn');
+const progressWrap = document.getElementById('progress-wrap');
+const bannersEl  = document.getElementById('banners');
+const detailView = document.getElementById('detail-view');
+const placeholder = document.getElementById('placeholder');
+const timelineList = document.getElementById('timeline-list');
+const recordCount  = document.getElementById('record-count');
+
+// ── File Upload Interaction ─────────────────────────────────────
+selectBtn.addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
+dropZone.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', e => e.target.files[0] && handleUpload(e.target.files[0]));
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault(); dropZone.classList.remove('drag-over');
+  const f = e.dataTransfer.files[0];
+  if (f) handleUpload(f);
+});
+
+// ── Upload Handler ──────────────────────────────────────────────
+async function handleUpload(file) {
+  clearBanners();
+
+  const allowed = ['application/pdf','image/jpeg','image/jpg','image/png','image/webp'];
+  if (!allowed.includes(file.type)) {
+    showBanner('error', `Unsupported file type: ${file.type}. Please upload a PDF, JPEG, or PNG.`);
+    return;
+  }
+  if (file.size > 20 * 1024 * 1024) {
+    showBanner('error', 'File exceeds 20 MB limit.');
+    return;
+  }
+
+  setUploading(true);
+  const formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    const res = await fetch(`${API_BASE}/upload`, { method: 'POST', body: formData });
+    const data = await res.json();
+
+    if (data.success && data.record) {
+      showBanner('success', `✓ "${data.record.reportType || 'Report'}" analysed successfully — ${data.record.markers.length} markers extracted.`);
+      records.unshift(data.record);
+      renderTimeline();
+      showDetail(data.record);
+    } else {
+      showBanner('error', data.message || 'Analysis failed. Check backend logs.');
+    }
+  } catch (err) {
+    // In demo mode, show sample data
+    if (err.message.includes('fetch') || err.name === 'TypeError') {
+      showBanner('error', `⚠ Backend not reachable at ${API_BASE}. Showing demo data instead.`);
+      const demo = buildDemoRecord(file.name);
+      records.unshift(demo);
+      renderTimeline();
+      showDetail(demo);
+    } else {
+      showBanner('error', err.message);
+    }
+  } finally {
+    setUploading(false);
+    fileInput.value = '';
+  }
+}
+
+function setUploading(on) {
+  progressWrap.style.display = on ? 'block' : 'none';
+  selectBtn.disabled = on;
+  dropZone.classList.toggle('uploading', on);
+}
+
+// ── Load History (on mount) ─────────────────────────────────────
+async function loadHistory() {
+  try {
+    const res = await fetch(API_BASE);
+    if (res.ok) {
+      records = await res.json();
+      renderTimeline();
+    }
+  } catch (_) {
+    // Offline / dev mode — load demo records
+    records = [buildDemoRecord('CBC_Report_April.pdf', 1), buildDemoRecord('Lipid_Panel_March.pdf', 2)];
+    renderTimeline();
+  }
+}
+
+// ── Timeline Render ─────────────────────────────────────────────
+function renderTimeline() {
+  recordCount.textContent = `${records.length} record${records.length !== 1 ? 's' : ''}`;
+
+  if (!records.length) {
+    timelineList.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg></div><p style="font-size:0.82rem;">Upload a report to begin</p></div>`;
+    return;
+  }
+
+  timelineList.innerHTML = records.map(r => {
+    const abnormal = (r.markers || []).filter(m => m.status === 'Abnormal').length;
+    const critical = (r.markers || []).filter(m => m.status === 'Critical').length;
+    const total    = (r.markers || []).length;
+    const date     = r.reportDate ? new Date(r.reportDate).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : '—';
+    const active   = r.id === activeId ? 'active' : '';
+    return `<div class="record-card ${active}" onclick="selectRecord(${r.id})">
+      <div class="record-card-top">
+        <div class="record-type">${r.reportType || 'Medical Report'}</div>
+        <div class="record-date">${date}</div>
+      </div>
+      <div class="record-patient">👤 ${r.patientName || 'Unknown Patient'}</div>
+      <div class="record-stats">
+        <span class="stat-pill stat-total">${total} tests</span>
+        ${abnormal ? `<span class="stat-pill stat-abnormal">${abnormal} abnormal</span>` : ''}
+        ${critical ? `<span class="stat-pill stat-critical">${critical} critical</span>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Select Record from Sidebar ──────────────────────────────────
+async function selectRecord(id) {
+  activeId = id;
+  renderTimeline();
+
+  // Try fetching full detail from API (has lazy-loaded markers)
+  try {
+    const res = await fetch(`${API_BASE}/${id}`);
+    if (res.ok) { showDetail(await res.json()); return; }
+  } catch (_) { /* offline */ }
+
+  // Fallback: find in local cache
+  const rec = records.find(r => r.id === id);
+  if (rec) showDetail(rec);
+}
+
+// ── Detail View Render ──────────────────────────────────────────
+function showDetail(record) {
+  activeId = record.id;
+  placeholder.style.display = 'none';
+  detailView.style.display  = 'block';
+  detailView.classList.remove('animate-in');
+  void detailView.offsetWidth; // reflow
+  detailView.classList.add('animate-in');
+
+  const markers  = record.markers || [];
+  const normal   = markers.filter(m => m.status === 'Normal').length;
+  const abnormal = markers.filter(m => m.status === 'Abnormal').length;
+  const critical = markers.filter(m => m.status === 'Critical').length;
+  const reportDate = record.reportDate
+    ? new Date(record.reportDate).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})
+    : 'Date not specified';
+  const uploaded = record.createdAt
+    ? new Date(record.createdAt).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
+    : '—';
+
+  detailView.innerHTML = `
+    <div class="detail-section">
+      <div class="detail-header">
+        <div class="detail-header-top">
+          <div class="detail-report-type">${record.reportType || 'Medical Report'}</div>
+          <div class="detail-actions">
+            <button class="btn-ghost" onclick="printReport()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Print
+            </button>
+            <button class="btn-ghost btn-danger" onclick="deleteRecord(${record.id})">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+              Delete
+            </button>
+          </div>
+        </div>
+        <div class="detail-meta">
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            ${record.patientName || 'Unknown Patient'}
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            ${reportDate}
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            ${record.originalFilename || '—'}
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Analysed ${uploaded}
+          </div>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+          </div>
+          <div><div class="stat-num">${markers.length}</div><div class="stat-lbl">Total Markers</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-orange">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div><div class="stat-num" style="color:var(--orange)">${abnormal}</div><div class="stat-lbl">Abnormal</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-red">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div><div class="stat-num" style="color:var(--red)">${critical}</div><div class="stat-lbl">Critical</div></div>
+        </div>
+      </div>
+
+      <!-- Smart Table -->
+      <div class="table-wrap">
+        <div class="table-header">
+          <span class="table-title">Biomarker Results</span>
+          <div class="table-legend">
+            <span class="legend-item"><span class="legend-dot legend-dot-green"></span>Normal</span>
+            <span class="legend-item"><span class="legend-dot legend-dot-orange"></span>Abnormal</span>
+            <span class="legend-item"><span class="legend-dot legend-dot-red"></span>Critical</span>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Marker / Test</th>
+              <th>Value</th>
+              <th>Unit</th>
+              <th>Reference Range</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${markers.length ? markers.map(m => `
+              <tr>
+                <td>
+                  <div class="marker-name">${m.markerName}</div>
+                  ${m.note ? `<div class="marker-note">${m.note}</div>` : ''}
+                </td>
+                <td><span class="value-cell val-${m.status}">${m.value ?? '—'}</span></td>
+                <td>${m.unit ?? '—'}</td>
+                <td><span class="ref-range">${m.refRange ?? '—'}</span></td>
+                <td><span class="status-badge status-${m.status}">${m.status}</span></td>
+              </tr>
+            `).join('') : '<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--gray-400)">No markers extracted.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+
+  renderTimeline(); // refresh sidebar active state
+}
+
+// ── Delete Record ───────────────────────────────────────────────
+async function deleteRecord(id) {
+  if (!confirm('Delete this report permanently?')) return;
+  try {
+    await fetch(`${API_BASE}/${id}`, { method: 'DELETE' });
+  } catch (_) { /* offline — proceed with local delete */ }
+  records = records.filter(r => r.id !== id);
+  if (activeId === id) {
+    activeId = null;
+    detailView.style.display = 'none';
+    placeholder.style.display = '';
+  }
+  renderTimeline();
+}
+
+function printReport() { window.print(); }
+
+// ── Banners ─────────────────────────────────────────────────────
+function showBanner(type, msg) {
+  const icon = type === 'error'
+    ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`
+    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
+  const el = document.createElement('div');
+  el.className = `banner banner-${type}`;
+  el.innerHTML = `${icon}<span>${msg}</span><span class="banner-close" onclick="this.parentElement.remove()">✕</span>`;
+  bannersEl.appendChild(el);
+  setTimeout(() => el.remove(), 8000);
+}
+function clearBanners() { bannersEl.innerHTML = ''; }
+
+// ── Demo Data ───────────────────────────────────────────────────
+let demoIdCounter = 1000;
+function buildDemoRecord(filename, offset = 0) {
+  const id = ++demoIdCounter - offset;
+  const types = ['Complete Blood Count', 'Lipid Panel', 'Thyroid Function Test', 'Basic Metabolic Panel'];
+  const type = types[id % types.length];
+  return {
+    id, patientName: 'Arjun Sharma',
+    reportType: type,
+    reportDate: new Date(Date.now() - offset * 30 * 86400000).toISOString().split('T')[0],
+    originalFilename: filename,
+    createdAt: new Date(Date.now() - offset * 30 * 86400000).toISOString(),
+    totalMarkers: 8, abnormalCount: 2,
+    markers: [
+      { id: 1, markerName: 'Hemoglobin',        value: '11.2', unit: 'g/dL',   refRange: '12.0 – 17.5', status: 'Abnormal', note: 'Slightly below normal; consider dietary iron evaluation.' },
+      { id: 2, markerName: 'WBC Count',          value: '7.4',  unit: '10³/µL', refRange: '4.5 – 11.0',  status: 'Normal',   note: null },
+      { id: 3, markerName: 'Platelet Count',     value: '210',  unit: '10³/µL', refRange: '150 – 400',   status: 'Normal',   note: null },
+      { id: 4, markerName: 'Fasting Blood Sugar',value: '128',  unit: 'mg/dL',  refRange: '70 – 100',    status: 'Abnormal', note: 'Elevated; monitor for pre-diabetes risk factors.' },
+      { id: 5, markerName: 'HbA1c',             value: '5.8',  unit: '%',      refRange: '< 5.7',       status: 'Abnormal', note: 'Pre-diabetic range; lifestyle intervention recommended.' },
+      { id: 6, markerName: 'Serum Creatinine',  value: '0.95', unit: 'mg/dL',  refRange: '0.6 – 1.2',   status: 'Normal',   note: null },
+      { id: 7, markerName: 'Sodium',             value: '138',  unit: 'mEq/L',  refRange: '136 – 145',   status: 'Normal',   note: null },
+      { id: 8, markerName: 'Potassium',          value: '6.8',  unit: 'mEq/L',  refRange: '3.5 – 5.1',   status: 'Critical', note: 'Critically high — immediate clinical review required.' },
+    ]
+  };
+}
+
+// ── Init ────────────────────────────────────────────────────────
+loadHistory();
+</script>
+</body>
+</html>

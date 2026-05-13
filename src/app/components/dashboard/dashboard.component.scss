@@ -1,0 +1,20 @@
+/* dashboard.component.scss
+   Most styles are handled by Tailwind utility classes in the template.
+   Add component-specific overrides here as needed.
+*/
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+/* Smooth progress bar animation for upload state */
+@keyframes progress-sweep {
+  0%   { width: 10%; }
+  50%  { width: 70%; }
+  100% { width: 90%; }
+}
+
+.progress-animated {
+  animation: progress-sweep 2.5s ease-in-out infinite;
+}
